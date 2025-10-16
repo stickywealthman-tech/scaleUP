@@ -1,0 +1,87 @@
+Upgrade the ScaleUp HQ app with improved interactivity and data persistence using Replit DB for projects, tasks, chatroom, and team management.
+
+🗂️ Projects Feature
+
+Remove all existing hardcoded or default projects.
+
+Display an empty projects list initially.
+
+Include an “Add Project” button.
+
+When a new project is added through the input form, save it directly to Replit DB.
+
+The projects list should update dynamically as projects are added or updated.
+
+No preloaded or sample projects should appear — only those created by users.
+
+
+✅ Tasks Feature
+
+Remove any existing or static tasks.
+
+Create a task management table with three columns:
+
+TO-DO
+
+IN PROGRESS
+
+DONE
+
+
+Each new task added should start under TO-DO by default.
+
+Users should be able to move tasks between columns by clicking or dragging.
+
+All tasks and their statuses should be stored in Replit DB, ensuring updates persist after reload.
+
+
+💬 Chatroom Feature
+
+Implement a persistent chatroom where all messages are stored in Replit DB.
+
+Messages sent by the current user (you) should appear in blue text bubbles.
+
+Messages from all other users should appear in white text bubbles.
+
+The color difference should be consistent for all viewers (each user sees their own messages in blue).
+
+Ensure smooth, real-time-like updates when new messages are sent.
+
+
+👥 Team Feature
+
+Remove all existing team members from the default state.
+
+Add an “Add Team Member” button in the top-right corner of the Team page.
+
+When clicked, open a modal or input field with a placeholder: "Enter team member email".
+
+When a valid email is submitted:
+
+Save the new team member’s email to Replit DB.
+
+Automatically grant sign-in access using that stored email (works with the existing master password rule).
+
+Update the visible team list immediately.
+
+
+
+💾 Data Persistence
+
+All project, task, chat, and team member data must be stored in Replit DB.
+
+The app should automatically fetch and display existing data on page load.
+
+
+🎨 Design Consistency
+
+Keep the existing sky-blue theme, cloud background, and smooth animations from earlier versions.
+
+Maintain the sidebar layout for navigation between: Dashboard, Projects, Tasks, Chatroom, Files, and Team.
+
+
+⚙️ Bonus
+
+Add loading indicators when fetching or saving data to Replit DB.
+
+Include confirmation toasts for adding/updating projects, tasks, and team members.
