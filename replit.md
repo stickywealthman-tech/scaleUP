@@ -72,7 +72,7 @@ Preferred communication style: Simple, everyday language.
 - Abstract `IStorage` interface defining data access methods
 - Replit Database implementation (`ReplitDBStorage`) using @replit/database for persistent key-value storage
 - Data organized by collection prefixes (projects, tasks, messages, team_members, files)
-- Handles Replit DB response structure with { ok: true, value: [...] } format
+- Robust dual-format response handling: supports both { ok, value } wrapped responses and raw array responses from Replit DB
 - All storage methods return Promises for consistent async handling
 
 **Session Management:**
