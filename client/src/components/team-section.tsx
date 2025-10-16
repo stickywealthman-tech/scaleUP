@@ -1,9 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Mail, Users as UsersIcon } from "lucide-react";
-import type { TeamMember } from "@shared/schema";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Mail, Users as UsersIcon, Plus } from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { toast } from "sonner";
+import type { TeamMember, InsertTeamMember } from "@shared/schema";
 
 const statusColors = {
   online: "bg-status-online",
@@ -13,9 +20,33 @@ const statusColors = {
 };
 
 export default function TeamSection() {
+  const [open, setOpen] = useState(false);
+  const [formData, setFormData] = useState<InsertTeamMember>({
+    name: "",
+    role: "",
+    email: "",
+    avatar: null,
+    status: "online",
+  });
+
   const { data: teamMembers, isLoading } = useQuery<TeamMember[]>({
     queryKey: ["/api/team"],
   });
+
+  const createMutation = useMutation({
+    mutationFn: (data: InsertTeamMember) => apiRequest("POST", "/api/team", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/team"] });
+      setOpen(false);
+      setFormData({ name: "", role: "", email: "", avatar: null, status: "online" });
+      toast.success("Team member added successfully!");
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    createMutation.mutate(formData);
+  };
 
   const getInitials = (name: string) => {
     return name
@@ -32,9 +63,64 @@ export default function TeamSection() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div>
-        <h1 className="text-3xl font-heading font-bold text-foreground mb-2">Team</h1>
-        <p className="text-muted-foreground">View and manage your team members.</p>
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-3xl font-heading font-bold text-foreground mb-2">Team</h1>
+          <p className="text-muted-foreground">View and manage your team members.</p>
+        </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button data-testid="button-add-team-member">
+              <Plus className="w-4 h-4 mr-2" />
+              Add Team Member
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="font-heading">Add Team Member</DialogTitle>
+              <DialogDescription>Add a new member to your team workspace.</DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="member-email">Email *</Label>
+                <Input
+                  id="member-email"
+                  type="email"
+                  placeholder="team.member@example.com"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  required
+                  data-testid="input-member-email"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="member-name">Full Name *</Label>
+                <Input
+                  id="member-name"
+                  placeholder="John Doe"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  required
+                  data-testid="input-member-name"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="member-role">Role *</Label>
+                <Input
+                  id="member-role"
+                  placeholder="Developer, Designer, Manager..."
+                  value={formData.role}
+                  onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                  required
+                  data-testid="input-member-role"
+                />
+              </div>
+              <Button type="submit" className="w-full" disabled={createMutation.isPending} data-testid="button-submit-team-member">
+                {createMutation.isPending ? "Adding..." : "Add Team Member"}
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {isLoading ? (

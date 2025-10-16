@@ -6,7 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Send, MessageSquare } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { toast } from "sonner";
 import type { Message, InsertMessage } from "@shared/schema";
+
+const CURRENT_USER_ID = "current-user";
 
 export default function ChatroomSection() {
   const [newMessage, setNewMessage] = useState("");
@@ -21,6 +24,7 @@ export default function ChatroomSection() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/messages"] });
       setNewMessage("");
+      toast.success("Message sent!");
     },
   });
 
@@ -29,7 +33,7 @@ export default function ChatroomSection() {
     if (!newMessage.trim()) return;
 
     sendMutation.mutate({
-      userId: "current-user",
+      userId: CURRENT_USER_ID,
       userName: "You",
       content: newMessage,
     });
@@ -77,29 +81,36 @@ export default function ChatroomSection() {
                 ))}
               </div>
             ) : messages && messages.length > 0 ? (
-              messages.map((message) => (
-                <div key={message.id} className="flex gap-3 animate-slide-in" data-testid={`message-${message.id}`}>
-                  <Avatar className="w-8 h-8 flex-shrink-0">
-                    <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                      {getInitials(message.userName)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 space-y-1">
-                    <div className="flex items-baseline gap-2 flex-wrap">
-                      <span className="font-medium text-sm text-foreground">{message.userName}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {new Date(message.timestamp).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
+              messages.map((message) => {
+                const isCurrentUser = message.userId === CURRENT_USER_ID;
+                return (
+                  <div key={message.id} className="flex gap-3 animate-slide-in" data-testid={`message-${message.id}`}>
+                    <Avatar className="w-8 h-8 flex-shrink-0">
+                      <AvatarFallback className={isCurrentUser ? "bg-primary text-primary-foreground text-xs" : "bg-muted text-foreground text-xs"}>
+                        {getInitials(message.userName)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-baseline gap-2 flex-wrap">
+                        <span className="font-medium text-sm text-foreground">{message.userName}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {new Date(message.timestamp).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </div>
+                      <p className={`text-sm rounded-md p-3 ${
+                        isCurrentUser 
+                          ? "bg-primary text-primary-foreground" 
+                          : "bg-card border text-foreground"
+                      }`}>
+                        {message.content}
+                      </p>
                     </div>
-                    <p className="text-sm text-foreground bg-accent/50 rounded-md p-3">
-                      {message.content}
-                    </p>
                   </div>
-                </div>
-              ))
+                );
+              })
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-center py-12">
                 <MessageSquare className="w-12 h-12 text-muted-foreground mb-4" />

@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Badge } from "@/components/ui/badge";
 import { Plus, CheckSquare } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { toast } from "sonner";
 import type { Task, InsertTask } from "@shared/schema";
 
 const columns = [
@@ -45,6 +46,7 @@ export default function TasksSection() {
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
       setOpen(false);
       setFormData({ title: "", description: "", status: "todo", priority: "medium", projectId: "", assignedTo: "" });
+      toast.success("Task created successfully!");
     },
   });
 
@@ -53,6 +55,7 @@ export default function TasksSection() {
       apiRequest("PATCH", `/api/tasks/${id}`, { status }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+      toast.success("Task updated!");
     },
   });
 

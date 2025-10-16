@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus, Calendar, TrendingUp, FolderKanban } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { toast } from "sonner";
 import type { Project, InsertProject } from "@shared/schema";
 
 export default function ProjectsSection() {
@@ -30,6 +31,7 @@ export default function ProjectsSection() {
       queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
       setOpen(false);
       setFormData({ name: "", description: "", progress: 0, dueDate: "", color: "#00BFFF" });
+      toast.success("Project created successfully!");
     },
   });
 

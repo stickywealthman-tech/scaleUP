@@ -370,4 +370,6 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+import { ReplitDBStorage } from "./replitdb-storage";
+
+export const storage = new ReplitDBStorage();
