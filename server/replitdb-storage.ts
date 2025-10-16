@@ -25,8 +25,8 @@ export class ReplitDBStorage implements IStorage {
 
   // Helper methods for collection management
   private async getCollection<T>(collectionName: string): Promise<T[]> {
-    const result = await this.db.get(collectionName);
-    if (result.ok && result.value) {
+    const result: any = await this.db.get(collectionName);
+    if (result && result.ok && Array.isArray(result.value)) {
       return result.value as T[];
     }
     return [];

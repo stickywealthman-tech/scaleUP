@@ -6,6 +6,15 @@ ScaleUp HQ is a modern project management platform inspired by Basecamp, designe
 
 The platform enables teams to manage multiple projects, track tasks across different statuses (To Do, In Progress, Done), communicate through a real-time chatroom, share files, and view team member information—all within a unified workspace.
 
+## Recent Changes (October 16, 2025)
+
+- **Data Persistence Upgrade**: Migrated from in-memory storage to Replit Database (@replit/database) for persistent data storage
+- **Empty State Start**: Removed all seed/hardcoded data - application now starts with completely empty state (no projects, tasks, messages, or team members)
+- **Chatroom Enhancements**: Updated chatroom to distinguish current user messages (blue bubbles) from other users (white bubbles)
+- **Team Management**: Added "Add Team Member" functionality with modal dialog for email, name, and role input
+- **Toast Notifications**: Integrated Sonner library for user feedback notifications on create/update/delete operations
+- **3-Column Task Board**: Tasks organized in To Do, In Progress, and Done columns with status indicators
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -61,8 +70,9 @@ Preferred communication style: Simple, everyday language.
 
 **Storage Strategy:**
 - Abstract `IStorage` interface defining data access methods
-- In-memory implementation (`MemStorage`) for development/testing
-- Designed to easily swap to production database implementation
+- Replit Database implementation (`ReplitDBStorage`) using @replit/database for persistent key-value storage
+- Data organized by collection prefixes (projects, tasks, messages, team_members, files)
+- Handles Replit DB response structure with { ok: true, value: [...] } format
 - All storage methods return Promises for consistent async handling
 
 **Session Management:**
@@ -101,12 +111,14 @@ Preferred communication style: Simple, everyday language.
 ## External Dependencies
 
 ### Core Libraries
-- **@neondatabase/serverless** - Serverless PostgreSQL driver for Neon database
+- **@replit/database** - Replit's built-in key-value database for persistent storage
+- **@neondatabase/serverless** - Serverless PostgreSQL driver (available for future use)
 - **drizzle-orm** - TypeScript ORM with PostgreSQL support
 - **drizzle-kit** - Schema migration and management tools
 - **express** - Web server framework
 - **react** & **react-dom** - UI library
 - **@tanstack/react-query** - Server state management
+- **sonner** - Toast notification library for user feedback
 
 ### UI & Styling
 - **@radix-ui/** components - Accessible UI primitives (20+ components including dialog, dropdown, select, etc.)
